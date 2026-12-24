@@ -2,6 +2,7 @@ import math
 
 from isaaclab.utils import configclass
 import locolab.tasks.manager_based.locomotion.velocity.mdp as mdp
+from proof_parkour.utils.terrains.stepping_stones import NARROW_TERRAINS
 
 
 @configclass
@@ -24,6 +25,15 @@ class ParkourCommandsCfg:
             heading=(-math.pi, math.pi),
         ),
         terrain_groups={
+            "narrow_terrains": {
+                "terrain_names": list(NARROW_TERRAINS),
+                "ranges": {
+                    "lin_vel_x": (0.3, 0.8),
+                    "lin_vel_y": (0.0, 0.0),
+                    "ang_vel_z": (-0.3, 0.3),
+                    "heading": (0.0, 0.0),
+                },
+            },
             "only_forward_terrains": {
                 "terrain_names": ["gap", "climb", "hurdle", "stairs_inv_high_straight", "stairs_30_straight", "stairs_30_inv_straight"],
                 "ranges": {

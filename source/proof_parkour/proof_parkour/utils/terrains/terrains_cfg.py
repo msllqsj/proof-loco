@@ -1,7 +1,32 @@
 """Configuration for custom terrains."""
 
+from typing import Literal
+
 import locolab.utils.terrains.locolab_terrains as locolab_terrain_gen
+from isaaclab.terrains import HfSteppingStonesTerrainCfg, MeshRailsTerrainCfg
+from isaaclab.terrains.height_field import HfTerrainBaseCfg
+from isaaclab.utils import configclass
 from locolab.utils.terrains import TerrainGeneratorCfg
+
+from .stepping_stones import crossing_terrain, stepping_stones_terrain
+
+
+@configclass
+class HfCrossingTerrainCfg(HfTerrainBaseCfg):
+    """Crossed lanes of paired or alternating stakes, continuous paths or bridge slabs."""
+
+    function = crossing_terrain
+    layout: Literal["paired", "straight", "alternate", "bridge"] = "alternate"
+    width_range: tuple[float, float] = (0.15, 0.30)
+    gap_range: tuple[float, float] = (0.0, 0.10)
+    height_max: float = 0.02
+    # Clear gap for paired columns, center separation for alternating columns.
+    column_spacing: float = 0.0
+    column_jitter: float = 0.0
+    length_range: tuple[float, float] = (0.6, 1.0)  # Bridge span across the lane.
+    holes_depth: float = -0.20
+    platform_width: float = 2.0
+    border_width: float = 0.25
 
 
 """Rough terrains configuration - for blind locomotion"""
@@ -17,7 +42,7 @@ ROUGH_TERRAINS_CFG = TerrainGeneratorCfg(
     use_cache=False,
     sub_terrains={
         "stairs_30": locolab_terrain_gen.MeshPyramidStairsTerrainCfg(
-            proportion=0.20,
+            proportion=0.15,
             stair_height_range=(0.02, 0.18),
             stair_width=0.30,
             center_platform_width=3.0,
@@ -29,7 +54,7 @@ ROUGH_TERRAINS_CFG = TerrainGeneratorCfg(
             holes=False,
         ),
         "stairs_30_inv": locolab_terrain_gen.MeshInvertedPyramidStairsTerrainCfg(
-            proportion=0.35,
+            proportion=0.25,
             stair_height_range=(0.02, 0.18),
             stair_width=0.30,
             center_platform_width=3.0,
@@ -63,7 +88,7 @@ ROUGH_TERRAINS_CFG = TerrainGeneratorCfg(
             border_width=0.10,
         ),
         "discrete": locolab_terrain_gen.HfDiscreteObstaclesTerrainCfg(
-            proportion=0.25,
+            proportion=0.20,
             obstacle_width_range=(1.0, 2.0),
             obstacle_height_range=(0.02, 0.18),
             num_obstacles=20,
@@ -74,6 +99,16 @@ ROUGH_TERRAINS_CFG = TerrainGeneratorCfg(
             roughness_type="random",
             roughness_strengths=(0.4, 0.7, 1.0),
             border_width=0.10,
+        ),
+        "hf_steppingstones": HfSteppingStonesTerrainCfg(
+            function=stepping_stones_terrain,
+            proportion=0.20,
+            stone_height_max=0.02,
+            stone_width_range=(0.20, 0.40),
+            stone_distance_range=(0.05, 0.15),
+            platform_width=1.0,
+            holes_depth=-0.20,
+            border_width=0.25,
         ),
     },
 )
@@ -105,7 +140,7 @@ PARKOUR_TERRAINS_CFG = TerrainGeneratorCfg(
             holes=False,
         ),
         "stairs_30_inv": locolab_terrain_gen.MeshInvertedPyramidStairsTerrainCfg(
-            proportion=0.10,
+            proportion=0.05,
             stair_height_range=(0.08, 0.20),
             stair_width=0.30,
             #  stair_width_noise_range=(-0.04, 0.04),
@@ -187,7 +222,7 @@ PARKOUR_TERRAINS_CFG = TerrainGeneratorCfg(
             apply_roughness=0.0,
         ),
         "gap": locolab_terrain_gen.MeshStraightGapTerrainCfg(
-            proportion=0.30,
+            proportion=0.15,
             gap_width_range=(0.15, 0.80),
             gap_depth_range=(0.4, 0.8),
             gap_depth_type="random",
@@ -205,7 +240,7 @@ PARKOUR_TERRAINS_CFG = TerrainGeneratorCfg(
             apply_roughness=0.8,
         ),
         "climb": locolab_terrain_gen.MeshStraightClimbTerrainCfg(
-            proportion=0.20,
+            proportion=0.10,
             wall_height_range=(0.30, 0.70),
             wall_height_noise_range=(-0.03, 0.03),
             wall_width_range=(0.8, 1.2),
@@ -229,6 +264,40 @@ PARKOUR_TERRAINS_CFG = TerrainGeneratorCfg(
             num_stairs_range=(3, 5),
             center_platform_width_range=(1.0, 1.25),
             border_width=0.3,
+        ),
+        "stakes1": HfCrossingTerrainCfg(
+            proportion=0.05,
+            layout="paired",
+            gap_range=(0.10, 0.30),
+            column_spacing=0.30,
+            column_jitter=0.05,
+        ),
+        "stakes2": HfCrossingTerrainCfg(
+            proportion=0.05,
+            layout="straight",
+            width_range=(0.20, 0.40),
+            gap_range=(0.0, 0.0),
+            height_max=0.0,
+        ),
+        "stakes3": HfCrossingTerrainCfg(
+            proportion=0.10,
+            layout="alternate",
+            column_spacing=0.40,
+            column_jitter=0.05,
+        ),
+        "stonebridge": HfCrossingTerrainCfg(
+            proportion=0.05,
+            layout="bridge",
+            width_range=(0.25, 0.35),
+            gap_range=(0.30, 0.50),
+            height_max=0.03,
+            holes_depth=-0.30,
+        ),
+        "rails": MeshRailsTerrainCfg(
+            proportion=0.05,
+            rail_height_range=(0.05, 0.35),
+            rail_thickness_range=(0.08, 0.15),
+            platform_width=2.0,
         ),
     },
 )

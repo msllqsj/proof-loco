@@ -4,7 +4,7 @@ from isaaclab.utils import configclass
 import proof_parkour.tasks.locomotion.parkour.mdp as mdp
 
 
-from . import BASE_LINK_NAME
+from . import BASE_LINK_NAME, FOOT_LINK_NAMES
 
 
 @configclass
@@ -16,6 +16,16 @@ class ParkourTerminationsCfg:
 
     # bad_orientation is a better substitute to illegal_contact, in case of not training fall-recovery behavior
     bad_orientation = DoneTerm(func=mdp.bad_orientation, params={"limit_angle": 1.5})  # about 85 degrees
+
+    illegal_stake_ground_contact = DoneTerm(
+        func=mdp.illegal_stake_ground_contact,
+        params={
+            "foot_names": FOOT_LINK_NAMES,
+            "foot_radius": 0.022,
+            "force_threshold": 1.0,
+            "height_tolerance": 0.015,
+        },
+    )
 
     # Terminate 4 m beyond the terrain grid, excluding its surrounding border.
     # Marked as a timeout so leaving the terrain does not count as a failure.

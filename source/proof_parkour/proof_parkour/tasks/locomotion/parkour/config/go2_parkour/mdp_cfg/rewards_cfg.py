@@ -5,6 +5,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass
 
 import proof_parkour.tasks.locomotion.parkour.mdp as mdp
+from proof_parkour.utils.terrains.stepping_stones import NARROW_TERRAINS
 
 from . import (
     FOOT_LINK_NAMES,
@@ -14,7 +15,7 @@ from . import (
 )
 
 
-PARKOUR_TERRAINS = ("gap", "climb", "hurdle", "stairs_inv_high_straight")
+PARKOUR_TERRAINS = ("gap", "climb", "hurdle", "stairs_inv_high_straight", *NARROW_TERRAINS)
 
 
 @configclass

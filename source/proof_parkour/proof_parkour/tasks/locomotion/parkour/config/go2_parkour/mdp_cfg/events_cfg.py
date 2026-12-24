@@ -5,6 +5,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass
 import proof_parkour.tasks.locomotion.parkour.mdp as proof_mdp
 import locolab.tasks.manager_based.locomotion.velocity.mdp as mdp
+from proof_parkour.utils.terrains.stepping_stones import NARROW_TERRAINS
 
 
 from . import BASE_LINK_NAME, FOOT_LINK_NAMES, OTHER_BODY_LINK_NAMES
@@ -110,9 +111,15 @@ class EventCfg:
     )
     # 2.
     reset_base = EventTerm(
-        func=mdp.reset_root_state_uniform,
+        func=mdp.reset_root_state_uniform_by_terrain,
         mode="reset",
         params={
+            "terrain_groups": {
+                "narrow_terrains": {
+                    "terrain_names": list(NARROW_TERRAINS),
+                    "pose_range": {"x": (0.0, 0.0), "y": (0.0, 0.0), "yaw": (0.0, 0.0)},
+                },
+            },
             "pose_range": {
                 "x": (-0.25, 0.25),
                 "y": (-0.2, 0.2),

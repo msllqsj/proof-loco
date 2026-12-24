@@ -234,7 +234,8 @@ class VanillaHeightmapParkourGo2EnvCfg(ManagerBasedRLEnvCfg):
 
     def use_pretrain_terrain(self, enabled: bool) -> None:
         """Use rough pretrain terrain, or parkour terrain when disabled."""
-        self.scene.terrain.terrain_generator = ROUGH_TERRAINS_CFG if enabled else PARKOUR_TERRAINS_CFG
+        # Playback filters and reweights sub-terrains in place. Keep the training presets intact.
+        self.scene.terrain.terrain_generator = (ROUGH_TERRAINS_CFG if enabled else PARKOUR_TERRAINS_CFG).copy()
         if not enabled:
             return
         self.rewards.stuck = None
