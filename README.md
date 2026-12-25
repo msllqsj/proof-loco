@@ -153,10 +153,31 @@ python scripts/z_rl/train.py --task Proof-Vision-Parkour-Distill-Go2 --physics o
 python scripts/z_rl/play.py --task Proof-Vision-Parkour-Distill-Go2 --physics ovphysx  --num_envs 40 --viser
 ```
 
+## MuJoCo Sim2Sim
 
+Run a PROOF Go2 policy on CPU directly from its Z-RL checkpoint and the matching `params/agent.yaml`. Use `--urdf` for the bundled training robot. The default robot uses Unitree's `go2.xml`, which you can select with `UNITREE_GO2_XML`.
 
+```bash
+# Inspect the course without a checkpoint
+python scripts/sim2sim/sim2sim.py --urdf --list-spawns
 
+# Start the latest heightmap teacher at the stairs
+python scripts/sim2sim/sim2sim.py --urdf --policy teacher --spawn stairs_up
 
+# Start on alternating stepping stones in the full course
+python scripts/sim2sim/sim2sim.py --urdf --policy teacher --spawn stakes3 --difficulty 0.2
+
+# Apply a lateral push at 2 s while walking on flat ground
+python scripts/sim2sim/sim2sim.py --urdf --policy teacher --terrain flat --headless --duration 6 --command 0.5 0 0 --push-at 2 0 0.5
+
+# Run a GRU or RSSM student without a window
+python scripts/sim2sim/sim2sim.py --urdf --checkpoint /path/to/run/model_9999.pt --headless --duration 5 --command 0.9 0 0
+```
+
+Hold the arrow keys to move and Q/E to turn. Tap W/A/S/D to push the robot forward, left, backward or right. Press F to change speed, R to reset and V to toggle the sensor preview.
+Press `-` or `+` to adjust difficulty by 0.1 between 0 and 1, even while paused. The course rebuilds and Go2 returns to the selected spawn. Use `[` and `]` to switch spawns.
+Right-drag the body or a leg to pull it. Hold Shift for horizontal motion. Double-click a body part to select it, then Ctrl-drag with the right button to pull or the left button to twist.
+See the [Sim2Sim guide](scripts/sim2sim/README.md) for setup, checkpoint selection, terrains and controls.
 
 ## 💛 Acknowledgement
 
